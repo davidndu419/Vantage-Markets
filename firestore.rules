@@ -64,6 +64,42 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /promotions/{promotionId} {
+      function textField(value, limit) {
+        return value is string && value.size() <= limit && value.matches('(?s).*[^\\s].*');
+      }
+      function validPromotion() {
+        let p = request.resource.data;
+        return p.keys().hasOnly(['title', 'summary', 'description', 'image', 'ctaLabel', 'ctaUrl', 'priority', 'active', 'createdAt', 'updatedAt', 'audience', 'userIds'])
+          && (!p.keys().hasAny(['audience', 'userIds']) || (
+            p.userIds is list && p.userIds.size() == p.userIds.toSet().size()
+            && ((p.audience == 'all' && p.userIds.size() == 0)
+              || (p.audience == 'include' && (!p.active || p.userIds.size() > 0))
+              || p.audience == 'exclude')))
+          && textField(p.title, 100) && textField(p.summary, 180) && textField(p.description, 6000)
+          && p.active is bool && p.priority is int && p.priority >= 0 && p.priority <= 9999
+          && p.image is string && p.image.size() <= 240000
+          && (p.image == '' || p.image.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/]+=*'))
+          && ((p.ctaUrl == '' && p.ctaLabel == '') || (textField(p.ctaLabel, 48)
+            && p.ctaUrl is string && p.ctaUrl.size() <= 2048
+            && p.ctaUrl.matches('https://[A-Za-z0-9.\\-]+(:[0-9]+)?([/?#][^\\s\\\\]*)?')))
+          && p.updatedAt == request.time;
+      }
+      function signalsFeedChange() {
+        return getAfter(/databases/$(database)/documents/promotionFeed/revision).data.updatedAt == request.time;
+      }
+      allow read: if isAdmin();
+      allow create: if isAdmin() && signalsFeedChange() && validPromotion() && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && signalsFeedChange() && validPromotion() && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin() && signalsFeedChange();
+    }
+
+    match /promotionFeed/revision {
+      allow get: if isAuthenticated();
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+    }
+
     // 2. Assets collection
     match /assets/{assetId} {
       allow read: if true;

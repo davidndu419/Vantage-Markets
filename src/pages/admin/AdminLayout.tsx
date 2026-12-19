@@ -5,6 +5,7 @@ import { authService } from '../../services/authService';
 import { supportService } from '../../services/supportService';
 import {
   LayoutDashboard,
+  Megaphone,
   Users,
   TrendingUp,
   MapPin,
@@ -46,6 +47,7 @@ export const AdminLayout: React.FC = () => {
   const navItems = [
     { path: '/admin', name: 'Dashboard', icon: LayoutDashboard, exact: true },
     { path: '/admin/users', name: 'Users', icon: Users, exact: false },
+    { path: '/admin/promotions', name: 'Promotions & Announcements', icon: Megaphone, exact: false },
     { path: '/admin/investments', name: 'Asset Management', icon: TrendingUp, exact: false },
     { path: '/admin/deposits', name: 'Deposit Approvals', icon: ArrowDownLeft, exact: false },
     { path: '/admin/withdrawals', name: 'Withdrawal Approvals', icon: ArrowUpRight, exact: false },

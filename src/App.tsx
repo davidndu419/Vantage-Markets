@@ -25,6 +25,7 @@ import { PrivacyPolicyPage } from './pages/legal/PrivacyPolicyPage';
 
 // Admin Pages
 import { AdminLayout } from './pages/admin/AdminLayout';
+import { AdminPromotionsPage } from './pages/admin/AdminPromotionsPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminUserDetailPage } from './pages/admin/AdminUserDetailPage';
@@ -82,6 +83,7 @@ export const App: React.FC = () => {
               }
             >
               <Route index element={<AdminDashboardPage />} />
+              <Route path="promotions" element={<AdminPromotionsPage />} />
               <Route path="users" element={<AdminUsersPage />} />
               <Route path="users/:userId" element={<AdminUserDetailPage />} />
               <Route path="investments" element={<AdminInvestmentsPage />} />

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { DashboardPromotions } from '../components/DashboardPromotions';
 import { useAuth } from '../hooks/useAuth';
 import { useMarketMode } from '../contexts/MarketModeContext';
 import { holdingService } from '../services/holdingService';
@@ -445,6 +446,7 @@ export const DashboardPage: React.FC = () => {
           )}
         </div>
       </section>
+      <DashboardPromotions />
     </div>
   );
 };

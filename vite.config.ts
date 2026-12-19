@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -13,6 +14,20 @@ export default defineConfig(({ mode }) => {
         name: 'api-server-dev-middleware',
         configureServer(server) {
           server.middlewares.use(async (req, res, next) => {
+            if (req.url?.split('?')[0] === '/api/promotions') {
+              try {
+                // This project's local .env supports a multiline, unquoted service-account object.
+                if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY === '{') {
+                  const object = readFileSync('.env', 'utf8').match(/^FIREBASE_SERVICE_ACCOUNT_KEY\s*=\s*(\{[^]*?^\})/m)?.[1];
+                  if (object) process.env.FIREBASE_SERVICE_ACCOUNT_KEY = JSON.stringify(JSON.parse(object));
+                }
+                const { default: handler } = await import('./api/promotions.ts');
+                await handler(req, res);
+              } catch {
+                res.writeHead(503).end();
+              }
+              return;
+            }
             if (req.url?.startsWith('/api/admin/sync-prices')) {
               try {
                 const { default: handler } = await import('./api/admin/sync-prices.ts');
